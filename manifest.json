@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "가볍게 for YouTube",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "라디오 모드, H.264 강제, 미리보기 자동재생 끄기, 앰비언트·댓글·추천·채팅·쇼츠 숨기기로 유튜브를 가볍게",
   "permissions": ["storage"],
   "icons": {

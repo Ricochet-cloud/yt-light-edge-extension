@@ -10,6 +10,8 @@
   let on = false;
   try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
   let lastVideoId = null;
+  let wasDisabled = false;
+  const isDisabled = () => document.documentElement.classList.contains("yl-disabled");
 
   const getPlayer = () => document.getElementById("movie_player");
 
@@ -17,18 +19,19 @@
   const style = document.createElement("style");
   style.id = "yt-radio-style";
   style.textContent = `
-    html.yt-radio #movie_player video.html5-main-video { opacity: 0 !important; }
-    html.yt-radio #movie_player .ytp-ce-element,
-    html.yt-radio #movie_player .ytp-cards-teaser,
-    html.yt-radio #movie_player .ytp-pause-overlay,
-    html.yt-radio #movie_player .ytp-endscreen-content { display: none !important; }
+    html.yt-radio:not(.yl-disabled) #movie_player video.html5-main-video { opacity: 0 !important; }
+    html.yt-radio:not(.yl-disabled) #movie_player .ytp-ce-element,
+    html.yt-radio:not(.yl-disabled) #movie_player .ytp-cards-teaser,
+    html.yt-radio:not(.yl-disabled) #movie_player .ytp-pause-overlay,
+    html.yt-radio:not(.yl-disabled) #movie_player .ytp-endscreen-content { display: none !important; }
 
     #yt-radio-overlay {
       position: absolute; inset: 0; z-index: 20; display: none;
       align-items: center; justify-content: center; overflow: hidden;
       pointer-events: none; background: #0f0f0f; font-family: Roboto, "Noto Sans KR", sans-serif;
     }
-    html.yt-radio #yt-radio-overlay { display: flex; }
+    html.yt-radio:not(.yl-disabled) #yt-radio-overlay { display: flex; }
+    html.yl-disabled .yt-radio-btn { display: none !important; }
     #yt-radio-overlay .yr-bg {
       position: absolute; inset: -40px; background-size: cover; background-position: center;
       filter: blur(40px) brightness(0.35); transform: scale(1.1);
@@ -148,7 +151,7 @@
 
   // ---------- 상태 ----------
   function announce() {
-    window.dispatchEvent(new CustomEvent("yt-radio-state", { detail: { on } }));
+    window.dispatchEvent(new CustomEvent("yt-radio-state", { detail: { on: on && !isDisabled() } }));
   }
 
   function setMode(next) {
@@ -170,6 +173,14 @@
   function tick() {
     const p = getPlayer();
     if (!p) return;
+    // 전체 OFF: 라디오 모드가 켜져 있었으면 화질만 원래대로 돌려놓고 멈춤 (다시 ON 하면 이어서 동작)
+    const disabled = isDisabled();
+    if (disabled !== wasDisabled) {
+      wasDisabled = disabled;
+      if (disabled && on) restoreQuality(p);
+      announce();
+    }
+    if (disabled) return;
     // 버튼 (재생바 오른쪽)
     const controls = p.querySelector(".ytp-right-controls");
     if (controls && !controls.querySelector(".yt-radio-btn")) {
@@ -186,11 +197,13 @@
     forceLow(p);
   }
 
-  window.addEventListener("yt-radio-toggle", () => setMode(!on));
+  window.addEventListener("yt-radio-toggle", () => { if (!isDisabled()) setMode(!on); });
   window.addEventListener("yt-radio-request-state", announce);
   document.addEventListener("yt-navigate-finish", () => setTimeout(tick, 300));
 
   document.documentElement.classList.toggle("yt-radio", on);
+  new MutationObserver(() => { if (isDisabled() !== wasDisabled) tick(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   setInterval(tick, 1500);
   tick();
   announce();

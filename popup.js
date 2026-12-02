@@ -1,4 +1,5 @@
 const DEFAULTS = {
+  enabled: true,
   h264: true,
   noAmbient: true,
   noPreview: true,
@@ -8,7 +9,7 @@ const DEFAULTS = {
   hideShorts: false,
 };
 // 새로고침해야 반영되는 설정
-const NEEDS_RELOAD = new Set(["h264"]);
+const NEEDS_RELOAD = new Set(["h264", "enabled"]);
 
 const radioBtn = document.getElementById("radio");
 const reloadNote = document.getElementById("reload");
@@ -19,13 +20,20 @@ function setRadioUI(on) {
   radioBtn.textContent = on ? "📻 라디오 모드 끄기" : "📻 라디오 모드 켜기";
 }
 
+function setEnabledUI(enabled) {
+  document.body.classList.toggle("disabled", !enabled);
+  document.getElementById("master-label").textContent = enabled ? "켜짐" : "꺼짐";
+}
+
 // 설정 체크박스
 chrome.storage.sync.get(DEFAULTS, (s) => {
+  setEnabledUI(s.enabled !== false);
   document.querySelectorAll("input[data-key]").forEach((box) => {
     const key = box.dataset.key;
     box.checked = !!s[key];
     box.addEventListener("change", () => {
       chrome.storage.sync.set({ [key]: box.checked });
+      if (key === "enabled") setEnabledUI(box.checked);
       // 채팅은 켤 때는 바로 제거되지만, 다시 보이게 하려면 새로고침 필요
       if (NEEDS_RELOAD.has(key) || (key === "hideChat" && !box.checked)) {
         reloadNote.style.display = "block";

@@ -3,7 +3,7 @@
 (() => {
   let settings = {};
   try { settings = JSON.parse(localStorage.getItem("ytLightSettings") || "{}"); } catch (e) {}
-  if (settings.h264 === false) return; // 기본값: 켜짐
+  if (settings.enabled === false || settings.h264 === false) return; // 기본값: 켜짐
 
   const blocked = (type) => /vp0?9|vp8|av01/i.test(String(type || ""));
 

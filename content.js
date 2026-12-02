@@ -1,5 +1,6 @@
 // 설정 적용(숨기기 CSS) + 확장 ↔ 페이지(main.js) 중계
 const DEFAULTS = {
+  enabled: true,
   h264: true,
   noAmbient: true,
   noPreview: true,
@@ -54,8 +55,10 @@ function injectStyle() {
 
 function apply() {
   const root = document.documentElement;
+  const enabled = settings.enabled !== false;
+  root.classList.toggle("yl-disabled", !enabled); // main.js(라디오 모드)가 이 클래스를 보고 멈춤
   for (const [key, cls] of Object.entries(CLASS_MAP)) {
-    root.classList.toggle(cls, !!settings[key]);
+    root.classList.toggle(cls, enabled && !!settings[key]);
   }
   // early.js(페이지 쪽)가 다음 로드 때 읽을 수 있도록 복사
   try { localStorage.setItem("ytLightSettings", JSON.stringify(settings)); } catch (e) {}
@@ -70,7 +73,7 @@ const THUMB_SEL = [
 ].join(",");
 for (const type of ["mouseover", "mouseenter", "mousemove", "pointerover", "pointerenter", "pointermove"]) {
   window.addEventListener(type, (e) => {
-    if (settings.noPreview && e.target instanceof Element && e.target.closest(THUMB_SEL)) {
+    if (settings.enabled !== false && settings.noPreview && e.target instanceof Element && e.target.closest(THUMB_SEL)) {
       e.stopImmediatePropagation();
     }
   }, true);
@@ -78,12 +81,12 @@ for (const type of ["mouseover", "mouseenter", "mousemove", "pointerover", "poin
 // 혹시 다른 경로로 미리보기가 시작되면 바로 정지
 document.addEventListener("play", (e) => {
   const v = e.target;
-  if (settings.noPreview && v instanceof HTMLVideoElement && v.closest("#video-preview")) v.pause();
+  if (settings.enabled !== false && settings.noPreview && v instanceof HTMLVideoElement && v.closest("#video-preview")) v.pause();
 }, true);
 
 // 실시간 채팅은 숨겨도 iframe이 뒤에서 계속 돌아가므로 아예 제거
 setInterval(() => {
-  if (!settings.hideChat) return;
+  if (settings.enabled === false || !settings.hideChat) return;
   document.querySelectorAll("ytd-live-chat-frame iframe#chatframe").forEach((f) => f.remove());
 }, 2000);
 
@@ -111,5 +114,5 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 window.addEventListener("yt-radio-state", (e) => {
   radioOn = !!e.detail?.on;
-  chrome.runtime.sendMessage({ type: "state", on: radioOn }).catch(() => {});
+  chrome.runtime.sendMessage({ type: "state", on: radioOn, enabled: settings.enabled !== false }).catch(() => {});
 });
