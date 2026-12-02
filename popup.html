@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    width: 290px; margin: 0; padding: 14px; background: #0f0f0f; color: #f1f1f1;
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif; font-size: 13px;
+  }
+  h1 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  h1 img { width: 20px; height: 20px; }
+  #radio {
+    width: 100%; padding: 11px; border: 0; border-radius: 10px; cursor: pointer;
+    background: #272727; color: #fff; font-size: 14px; font-weight: 600;
+  }
+  #radio.on { background: #e53935; }
+  #radio:disabled { opacity: .45; cursor: default; }
+  .hint { color: #888; font-size: 11px; margin: 6px 2px 14px; }
+  .group { color: #aaa; font-size: 11px; font-weight: 600; margin: 12px 2px 4px; letter-spacing: .5px; }
+  label {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 2px; cursor: pointer; border-bottom: 1px solid #222;
+  }
+  label small { display: block; color: #888; font-size: 11px; margin-top: 2px; }
+  input[type=checkbox] { appearance: none; width: 34px; height: 20px; border-radius: 10px;
+    background: #444; position: relative; cursor: pointer; flex-shrink: 0; margin-left: 10px; transition: .15s; }
+  input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; transition: .15s; }
+  input[type=checkbox]:checked { background: #e53935; }
+  input[type=checkbox]:checked::after { left: 16px; }
+  #reload { display: none; margin-top: 12px; color: #ffb74d; font-size: 11px; }
+</style>
+</head>
+<body>
+  <h1><img src="icons/icon48.png" alt="">가볍게 for YouTube</h1>
+
+  <button id="radio">📻 라디오 모드 켜기</button>
+  <div class="hint">영상 숨기고 144p로 낮춤 · 단축키 Alt+R</div>
+
+  <div class="group">성능</div>
+  <label><span>H.264 강제<small>하드웨어 디코딩으로 CPU 부담 ↓ (최대 1080p)</small></span>
+    <input type="checkbox" data-key="h264"></label>
+  <label><span>앰비언트 모드 끄기<small>영상 뒤 빛 번짐 효과 제거</small></span>
+    <input type="checkbox" data-key="noAmbient"></label>
+  <label><span>미리보기 자동재생 끄기<small>홈·검색 썸네일에 마우스 올려도 재생 안 함</small></span>
+    <input type="checkbox" data-key="noPreview"></label>
+  <label><span>실시간 채팅 숨기기<small>라이브 채팅창을 아예 제거</small></span>
+    <input type="checkbox" data-key="hideChat"></label>
+
+  <div class="group">화면 정리</div>
+  <label><span>댓글 숨기기</span><input type="checkbox" data-key="hideComments"></label>
+  <label><span>추천 영상 숨기기<small>시청 페이지 오른쪽 목록</small></span>
+    <input type="checkbox" data-key="hideRelated"></label>
+  <label><span>쇼츠 숨기기<small>홈·검색·사이드바의 쇼츠</small></span>
+    <input type="checkbox" data-key="hideShorts"></label>
+
+  <div id="reload">↻ 유튜브 탭을 새로고침하면 적용돼요</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

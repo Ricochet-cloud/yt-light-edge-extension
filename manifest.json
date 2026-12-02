@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "가볍게 for YouTube",
+  "version": "2.1.0",
+  "description": "라디오 모드, H.264 강제, 미리보기 자동재생 끄기, 앰비언트·댓글·추천·채팅·쇼츠 숨기기로 유튜브를 가볍게",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "가볍게 for YouTube",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-radio": {
+      "suggested_key": { "default": "Alt+R" },
+      "description": "라디오 모드 켜기/끄기"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["early.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["main.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
